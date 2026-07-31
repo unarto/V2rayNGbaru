@@ -129,10 +129,11 @@ class MainViewModel(
             }
 
             is MainServiceEvent.MeasureConfigNotify -> {
+                if (!uiState.value.isBatchTesting) return
                 _uiState.update {
                     it.copy(
                         statusText = dataSource.getString(
-                            R.string.connection_runing_task_left,
+                            R.string.connection_running_tasks_tap_to_stop,
                             event.progress
                         )
                     )
@@ -666,7 +667,7 @@ class MainViewModel(
         testingGroupId = null
         _uiState.update {
             it.copy(
-                isTesting = false,
+                isBatchTesting = false,
                 statusText = if (it.isRunning) connectedText else disconnectedText
             )
         }
@@ -678,14 +679,14 @@ class MainViewModel(
         val servers = currentServers()
         dataSource.clearAllTestDelayResults(servers.map { it.guid })
         if (servers.isEmpty()) {
-            _uiState.update { it.copy(isTesting = false) }
+            _uiState.update { it.copy(isBatchTesting = false) }
             return
         }
         testingGroupId = groupId
         _uiState.update {
             it.copy(
-                isTesting = true,
-                statusText = dataSource.getString(R.string.connection_test_testing)
+                isBatchTesting = true,
+                statusText = dataSource.getString(R.string.connection_test_testing_tap_to_stop)
             )
         }
         viewModelScope.launch(ioDispatcher) {
@@ -716,7 +717,7 @@ class MainViewModel(
             testingGroupId = null
             _uiState.update {
                 it.copy(
-                    isTesting = false,
+                    isBatchTesting = false,
                     statusText = if (it.isRunning) connectedText else disconnectedText
                 )
             }
@@ -753,7 +754,7 @@ class MainViewModel(
         _uiState.update { state ->
             state.copy(
                 isRunning = running,
-                statusText = if (!clearTestingText && state.isTesting) state.statusText
+                statusText = if (!clearTestingText && state.isBatchTesting) state.statusText
                 else if (running) connectedText else disconnectedText
             )
         }

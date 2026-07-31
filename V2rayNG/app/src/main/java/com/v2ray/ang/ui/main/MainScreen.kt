@@ -226,6 +226,7 @@ fun MainScreen(
                 MainBottomBar(
                     displayText = displayText,
                     isRunning = isRunning,
+                    isBatchTesting = uiState.isBatchTesting,
                     isDarkTheme = isDarkTheme,
                     onAction = onAction
                 )
